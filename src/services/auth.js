@@ -47,9 +47,27 @@ export async function getMyOrders() {
   const response = await csrfClient.get("/user/orders");
   return response.data.orders;
 }
+export async function getOrderProgress(orderId) {
+  const response = await csrfClient.get(`/user/orders/${orderId}/progress`);
+
+  return response.data;
+}
+
+export async function approveOrderResult(orderId) {
+  const response = await csrfClient.post(
+    `/user/orders/${orderId}/approve-result`,
+  );
+
+  return response.data;
+}
 
 export async function createPayment(orderId) {
   const response = await csrfClient.post(`/orders/${orderId}/payment`);
+  return response.data;
+}
+export async function simulateDemoPayment(orderId) {
+  const response = await csrfClient.post(`/orders/${orderId}/payment/demo`);
+
   return response.data;
 }
 
