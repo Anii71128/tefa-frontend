@@ -3,7 +3,11 @@ import { useAuthStore } from "../stores/auth";
 import { redirectToBackend } from "../utils/roles";
 
 const routes = [
-  { path: "/", name: "home", component: () => import("../views/HomeView.vue") },
+  {
+    path: "/",
+    name: "home",
+    component: () => import("../views/HomeView.vue"),
+  },
   {
     path: "/products",
     name: "products",
@@ -18,6 +22,11 @@ const routes = [
     path: "/alur-kerja",
     name: "alur-tefa",
     component: () => import("../views/AlurTefaView.vue"),
+  },
+  {
+    path: "/faq",
+    name: "faq",
+    component: () => import("../views/FaqView.vue"),
   },
   {
     path: "/testimonials",
@@ -41,7 +50,6 @@ const routes = [
     component: () => import("../views/RegisterView.vue"),
     meta: { guestOnly: true },
   },
-
   {
     path: "/cart",
     name: "cart",
@@ -114,8 +122,12 @@ router.beforeEach(async (to, from) => {
 
   const isAuthPage = to.name === "login" || to.name === "register";
   const cameFromAuthPage = from.name === "login" || from.name === "register";
+
   if (isAuthPage && !to.query.redirect && from.name && !cameFromAuthPage) {
-    return { name: to.name, query: { ...to.query, redirect: from.fullPath } };
+    return {
+      name: to.name,
+      query: { ...to.query, redirect: from.fullPath },
+    };
   }
 });
 
