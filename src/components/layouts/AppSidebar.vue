@@ -22,9 +22,24 @@ const auth = useAuthStore();
 const { show } = useLoginPrompt();
 
 const menus = [
-  { label: "Home", to: "/", icon: House },
-  { label: "Katalog", to: "/products", icon: LayoutGrid },
-  { label: "Testimoni", to: "/testimonials", icon: MessageSquareQuote },
+  {
+    label: "Home",
+    to: "/",
+    icon: House,
+  },
+  {
+    label: "Katalog",
+    to: "/products",
+    icon: LayoutGrid,
+  },
+  {
+    label: "Testimoni",
+    to: "/orders",
+    icon: MessageSquareQuote,
+    auth: true,
+    source: "testimonials",
+    msg: "Silakan masuk untuk melihat pesanan dan memberikan testimoni.",
+  },
   {
     label: "Pesanan Saya",
     to: "/orders",
@@ -40,13 +55,36 @@ const menus = [
     msg: "Silakan masuk untuk melanjutkan ke proses pembayaran.",
   },
 ];
-const isActive = (to) =>
-  to === "/" ? route.path === "/" : route.path.startsWith(to);
+
+const isActive = (menu) => {
+  if (menu.label === "Testimoni") {
+    return route.path === "/orders" && route.query.from === "testimonials";
+  }
+
+  if (menu.label === "Pesanan Saya") {
+    return route.path === "/orders" && route.query.from !== "testimonials";
+  }
+
+  return menu.to === "/" ? route.path === "/" : route.path.startsWith(menu.to);
+};
+
 const isLocked = (menu) => menu.auth && !auth.isLoggedIn;
 
 function onClick(menu) {
-  if (isLocked(menu)) return show(menu.msg);
+  if (isLocked(menu)) {
+    return show(menu.msg);
+  }
+
   mobileOpen.value = false;
+
+  if (menu.source === "testimonials") {
+    router.push({
+      path: "/orders",
+      query: { from: "testimonials" },
+    });
+    return;
+  }
+
   router.push(menu.to);
 }
 </script>
@@ -88,6 +126,7 @@ function onClick(menu) {
             alt="Logo TEFA"
             class="size-10 min-w-10 shrink-0 object-contain"
           />
+
           <div
             :class="collapsed ? 'md:opacity-0' : ''"
             class="whitespace-nowrap leading-tight transition-opacity duration-300"
@@ -111,10 +150,10 @@ function onClick(menu) {
         </p>
 
         <ul class="space-y-1">
-          <li v-for="menu in menus" :key="menu.to">
+          <li v-for="menu in menus" :key="menu.label">
             <button
               :class="
-                isActive(menu.to)
+                isActive(menu)
                   ? 'border-primary-300 bg-primary-100 font-semibold text-primary-800 shadow-sm'
                   : 'border-transparent bg-transparent text-neutral-600 hover:bg-neutral-100'
               "
@@ -125,16 +164,18 @@ function onClick(menu) {
               <component
                 :is="menu.icon"
                 :class="
-                  isActive(menu.to) ? 'text-primary-700' : 'text-neutral-400'
+                  isActive(menu) ? 'text-primary-700' : 'text-neutral-400'
                 "
                 class="size-5 shrink-0"
               />
+
               <span
                 :class="collapsed ? 'md:opacity-0' : ''"
                 class="flex-1 whitespace-nowrap text-left transition-opacity duration-300"
               >
                 {{ menu.label }}
               </span>
+
               <Lock
                 v-if="isLocked(menu)"
                 :class="collapsed ? 'md:opacity-0' : ''"
